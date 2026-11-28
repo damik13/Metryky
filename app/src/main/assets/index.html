@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Метрики</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Serif:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: careful archivist's desk — exact, calm, nothing that hides the text.
+   IDEA: a photocopy of a register page with a yellow highlighter on every doubtful letter, laid out exactly like the original.
+   PICTURE: the page itself — transcription placed where the ink was, original underneath on demand.
+   COLOUR and TYPE: iron-gall brown band, white paper, highlighter yellow for doubt, ballpoint blue for actions; IBM Plex Sans UI, Noto Serif for old letters.
+   LAYOUT: one column on a phone; key → scan/gallery → queue → tabs (pages / index / internet). */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#15110e);--ink:light-dark(#221b15,#eee7dc);--mute:light-dark(#6d6258,#a89c90);
+--card:light-dark(#ffffff,#1f1914);--line:light-dark(#e6dfd4,#382e26);--band:light-dark(#3a2a1f,#2a1f17);--bandink:#f6efe4;
+--mark:light-dark(#ffe266,#6b5a12);--markink:light-dark(#2a2100,#fff4c2);--blue:light-dark(#1f5fae,#86b6ff);--blueb:light-dark(#e9f1fc,#1b2a40);
+--ok:light-dark(#2f6b3a,#8fd39d);--bad:light-dark(#a3261c,#ff9c90)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.top{background:var(--band);color:var(--bandink);padding:calc(16px + env(safe-area-inset-top)) max(5vw,16px) 18px}
+.top h1{margin:0;font-size:clamp(26px,6vw,36px);line-height:1.05;font-weight:700}
+.top p{margin:6px 0 0;opacity:.85;font-size:15px;max-width:60ch}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,14px)}
+.banner{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--blueb);font-size:15px}
+.banner.bad{background:light-dark(#fde8e5,#3a1714);color:var(--bad)}
+.box{margin:14px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px}
+.box h2{margin:0 0 6px;font-size:19px}
+details.box summary{font-weight:600;font-size:17px;min-height:32px;cursor:pointer}
+.field{display:grid;gap:4px;font-size:14px;color:var(--mute);margin:10px 0}
+.field input,.field textarea,.field select{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;color:var(--ink)}
+.field textarea{padding:10px 12px;min-height:70px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:4px 0 10px}
+.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;border-radius:14px;border:0;font-weight:600;font-size:17px;padding:10px;text-align:center}
+.big svg{width:30px;height:30px}
+.big.a{background:var(--blue);color:#fff}
+.big.b{background:var(--blueb);color:var(--blue);border:1px solid var(--blue)}
+.hint{font-size:14px;color:var(--mute);margin:4px 0}
+.opts{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:15px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px}
+.opts input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue)}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+.q{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.qrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qtxt{flex:1 1 200px;font-size:15px}
+.qtxt b{font-size:17px}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .4s}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:15px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+.btn:focus-visible,.th:focus-visible,.tab:focus-visible,.u:focus-visible,.chip:focus-visible,.big:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px}
+.th{flex:none;width:52px;height:64px;border-radius:8px;border:2px solid var(--line);background:var(--card) center/cover no-repeat;position:relative;padding:0}
+.th span{position:absolute;left:2px;bottom:2px;background:var(--band);color:#fff;font-size:12px;line-height:1;padding:3px 5px;border-radius:5px}
+.th.busy{border-color:var(--blue);animation:pulse 1.4s ease-in-out infinite}
+.th.done{border-color:var(--ok)}.th.error{border-color:var(--bad)}
+@keyframes pulse{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.th.busy{animation:none}.bar i{transition:none}}
+.tabs{display:flex;gap:6px;margin:14px 0 10px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.tab[aria-selected=true]{background:var(--band);color:var(--bandink);border-color:var(--band)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 16px;overflow:hidden}
+.chead{display:flex;gap:12px;padding:12px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.cimg{flex:none;width:60px;height:76px;border-radius:8px;background:var(--line) center/cover no-repeat;border:0;padding:0}
+.cmeta{flex:1}
+.cmeta h3{margin:0;font-size:18px;line-height:1.25}
+.cmeta p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.leg{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--mute)}
+.leg .m{flex:0 0 90px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.leg .m i{display:block;height:100%}
+.steps{list-style:none;margin:0;padding:12px 14px;font-size:15px}
+.steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;padding:3px 0;color:var(--mute)}
+.steps li.now{color:var(--ink);font-weight:500}
+.steps li.ok{color:var(--ink)}
+.steps li b{font-weight:600;text-align:center}
+.steps li.ok b{color:var(--ok)}
+.steps li.now b{color:var(--blue)}
+.steps small{display:block;color:var(--mute);font-weight:400}
+.status{padding:14px 12px;color:var(--mute);font-size:15px}
+.status b{color:var(--bad)}
+.sub{display:flex;gap:2px;padding:6px 6px 0;overflow-x:auto;scrollbar-width:none}
+.sub button{flex:none;min-height:42px;padding:0 11px;border:0;border-bottom:3px solid transparent;background:none;font-weight:500;font-size:15px;color:var(--mute)}
+.sub button[aria-selected=true]{color:var(--ink);border-color:var(--blue)}
+.pane{padding:12px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:14px;color:var(--mute)}
+.tools input[type=range]{width:120px;accent-color:var(--blue)}
+.pgw{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg);max-height:78vh}
+.pg{position:relative;container-type:inline-size;background:var(--card);margin:0}
+.pg>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.it{position:absolute;white-space:pre;line-height:1.05;font-family:"Noto Serif",Georgia,serif;color:var(--ink);overflow:visible}
+.it.h{color:var(--mute)}
+.it.s{color:var(--blue);font-style:italic}
+.pg.ov .it{background:light-dark(rgba(255,255,255,.82),rgba(20,16,12,.82));border-radius:2px}
+.pg.box .it{outline:1px dashed light-dark(rgba(31,95,174,.35),rgba(134,182,255,.35))}
+.tx{font-family:"Noto Serif",Georgia,serif;font-size:18px;line-height:1.75}
+.ln{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:6px;padding:1px 0}
+.ln>i{font:13px/2.3 "IBM Plex Sans",sans-serif;color:var(--mute);text-align:right;font-style:normal}
+.ln>div{overflow-wrap:anywhere;white-space:pre-wrap}
+.ln.h>div{color:var(--mute)}
+.scroll{overflow-x:auto}
+table.cells{border-collapse:collapse;font-family:"Noto Serif",serif;font-size:16px;margin:6px 0 12px;min-width:100%}
+table.cells td{border:1px solid var(--line);padding:4px 6px;vertical-align:top;white-space:pre-wrap;min-width:3em}
+.u{background:var(--mark);color:var(--markink);border:0;border-radius:3px;padding:0 .12em;margin:0;font:inherit;line-height:inherit;box-shadow:inset 0 -.1em 0 rgba(0,0,0,.25);white-space:pre}
+.u.set{background:light-dark(#d9f0dc,#1f3a25);color:var(--ok);box-shadow:inset 0 -.1em 0 var(--ok)}
+.ill{color:var(--bad);background:light-dark(#fdecea,#3a1714);border-radius:3px;padding:0 .15em}
+.keyl{font-size:13px;color:var(--mute);margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.modern{white-space:pre-wrap;font-size:17px;margin:0}
+.rec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.rec h4{margin:0 0 6px;font-size:16px}
+.rec h4 small{font-weight:400;color:var(--mute)}
+.ppl{margin:0;padding:0;list-style:none}
+.ppl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px dashed var(--line);font-size:15px}
+.ppl li:first-child{border-top:0}
+.ppl .r{color:var(--mute)}
+.warn{color:var(--bad);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.chip small{color:var(--mute);margin-left:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.notes{margin:0;padding-left:20px;font-size:15px}
+.empty{display:grid;justify-items:center;text-align:center;padding:20px 8px 30px;color:var(--mute)}
+.empty svg{width:min(300px,80%);height:auto}
+.empty p{max-width:44ch;margin:10px 0 0}
+h2.sec{font-size:21px;margin:18px 0 6px;line-height:1.2}
+.idx{width:100%;border-collapse:collapse;font-size:15px}
+.idx td,.idx th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.idx th{font-size:13px;color:var(--mute);font-weight:500}
+.idx button{all:unset;color:var(--blue);cursor:pointer;font-weight:500}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.res h3{font-size:18px;margin:16px 0 6px}
+.lk{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none;margin:0 0 8px}
+.lk b{display:block;color:var(--blue);font-weight:600;overflow-wrap:anywhere}
+.lk span{display:block;font-size:14px;color:var(--mute)}
+.lk em{font-style:normal;font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.lk.unv b{color:var(--bad)}
+.hist{border-left:4px solid var(--blue);padding:6px 12px;margin:0 0 8px;background:var(--card);border-radius:0 10px 10px 0}
+.hist b{display:block}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:20;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px max(5vw,16px) calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);transform:translateY(110%);transition:transform .25s;max-height:80vh;overflow:auto}
+.sheet.on{transform:none}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.ctx{font-family:"Noto Serif",serif;font-size:17px;background:var(--bg);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-wrap:anywhere}
+.crop{display:block;max-width:100%;max-height:140px;margin:8px auto;border-radius:6px;background:#fff}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;margin:6px 0;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-family:"Noto Serif",serif;font-size:22px}
+.opt small{font:13px "IBM Plex Sans",sans-serif;color:var(--mute)}
+.opt.on{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+.shade{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.35);display:none}
+.shade.on{display:block}
+.viewer{position:fixed;inset:0;z-index:30;background:#000;display:none;overflow:auto}
+.viewer.on{display:block}
+.viewer img{display:block;width:100%;height:auto}
+.viewer button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;background:#fff;color:#000;border:0;border-radius:22px;min-height:44px;padding:0 16px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--band);color:var(--bandink);padding:10px 16px;border-radius:12px;font-size:15px;max-width:92vw;display:none}
+.toast.on{display:block}
+pre.raw{white-space:pre-wrap;font-size:13px;background:var(--bg);padding:10px;border-radius:8px;max-height:260px;overflow:auto}
+.foot{font-size:13px;color:var(--mute);padding:20px 0 40px}
+.ok{color:var(--ok)}
+@media(max-width:600px){.ppl li{grid-template-columns:minmax(0,1fr);gap:0}.tx{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Метрики: розшифровка</h1>
+  <p>Старі документи XVII–XX ст. — буква в букву, на своїх місцях, без вигадок.</p>
+</header>
+
+<div class="wrap">
+  <div id="banner" class="banner" hidden></div>
+
+  <details class="box" id="setup">
+    <summary id="setupSum">Налаштування і ключ API</summary>
+    <label class="field">Ключ API Anthropic (починається з sk-ant-)
+      <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+    </label>
+    <p class="hint">Ключ створюється на console.anthropic.com → API Keys. Він зберігається тільки на цьому телефоні.</p>
+    <div class="qrow"><button class="btn pri" id="keySave">Зберегти і перевірити</button><span id="keyState" class="hint"></span></div>
+    <div class="opts" style="margin-top:10px">
+      <label>Точність
+        <select id="optQ">
+          <option value="max">Максимальна (Opus)</option>
+          <option value="eco">Економна (Sonnet)</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="optVerify" checked> Перевіряти сумнівні місця збільшенням</label>
+    </div>
+    <details style="margin-top:8px"><summary class="hint">Моделі (для досвідчених)</summary>
+      <div class="form">
+        <label class="field">Головна<input id="mMax"></label>
+        <label class="field">Економна<input id="mEco"></label>
+        <label class="field">Для огляду сторінки<input id="mQuick"></label>
+      </div>
+    </details>
+  </details>
+
+  <section class="box">
+    <div class="two">
+      <button class="big a" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Сканувати сторінки</button>
+      <button class="big b" id="galBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>З галереї або файлу</button>
+    </div>
+    <input id="camIn" type="file" accept="image/*" capture="environment" hidden>
+    <input id="galIn" type="file" accept="image/*,application/pdf" multiple hidden>
+    <p class="hint">Скільки завгодно сторінок за раз: фото, готові скани (кольорові чи чорно-білі) або PDF. Кожна сторінка читається за планом: огляд → підготовка зображення → розшифровка → перевірка сумнівного.</p>
+  </section>
+
+  <section class="q" id="queue" hidden>
+    <div class="qrow">
+      <div class="qtxt" id="qtxt"></div>
+      <button class="btn" id="pauseBtn">Пауза</button>
+    </div>
+    <div class="bar"><i id="barI"></i></div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="pages" aria-selected="true">Сторінки</button>
+    <button class="tab" role="tab" data-t="index" aria-selected="false">Покажчик</button>
+    <button class="tab" role="tab" data-t="search" aria-selected="false">Пошук в інтернеті</button>
+  </nav>
+
+  <main>
+    <section id="v-pages">
+      <div id="pages"></div>
+      <div class="empty" id="empty">
+        <svg viewBox="0 0 320 190" aria-hidden="true">
+          <path d="M20 30 Q90 18 160 34 Q230 18 300 30 L300 170 Q230 158 160 174 Q90 158 20 170Z" fill="light-dark(#efe7da,#2a221b)"/>
+          <path d="M160 34 L160 174" stroke="light-dark(#cbbda8,#4a3d31)" stroke-width="2"/>
+          <path d="M20 170 Q90 158 160 174 Q230 158 300 170 L300 178 Q230 166 160 182 Q90 166 20 178Z" fill="light-dark(#d9ccb8,#3a2f25)"/>
+          <g stroke="light-dark(#5a4636,#b9a690)" stroke-width="2.4" stroke-linecap="round" fill="none">
+            <path d="M40 58 q10-6 20 0 t20 0 t18 0 t22 0 t18-2"/><path d="M40 80 q8-5 16 0 t20 0 t24 0 t22 0"/>
+            <path d="M40 102 q10-6 20 0 t16 0 t20 0 t30 0"/><path d="M40 124 q9-5 18 0 t24 0 t22 0"/>
+            <path d="M178 58 q10-6 20 0 t22 0 t20 0 t26 0"/><path d="M178 80 q8-5 16 0 t20 0"/>
+            <path d="M178 124 q10-6 20 0 t20 0 t24 0 t20 0"/><path d="M178 146 q8-5 18 0 t24 0 t20 0"/>
+          </g>
+          <rect x="232" y="88" width="26" height="24" rx="4" fill="#ffe266" opacity=".9"/>
+          <path d="M226 102 q4-10 10-2 t10 0 t10 0" stroke="#3a2a1f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M240 112 l-6 22 l18-14z" fill="#1f5fae"/>
+        </svg>
+        <p>Відскануйте сторінку або виберіть фото. Розшифровка стане на ті самі місця, що й на оригіналі; сумнівні літери підсвічені жовтим — торкніться, щоб побачити варіанти.</p>
+      </div>
+    </section>
+
+    <section id="v-index" hidden><div id="index"></div></section>
+
+    <section id="v-search" hidden>
+      <h2 class="sec">Знайти більше відомостей в інтернеті</h2>
+      <p class="hint">Шукає тільки коли ви натиснете кнопку. Визначає старі назви села, губернію, повіт, країну в ті роки, де зберігаються документи, і знаходить мапи, метрики, ревізькі казки, земельні документи та інше. Дає лише посилання — нічого не завантажує.</p>
+      <div class="form">
+        <label class="field">Прізвище<input id="sSur" autocomplete="off"></label>
+        <label class="field">Ім'я<input id="sGiv" autocomplete="off"></label>
+        <label class="field">Населений пункт<input id="sPlace" autocomplete="off"></label>
+        <label class="field">Роки<input id="sYears" autocomplete="off" placeholder="напр. 1820–1850"></label>
+      </div>
+      <label class="field">Що ще шукати (не обов'язково)<textarea id="sMore" placeholder="напр. земельні документи родини, мапа села 1840-х"></textarea></label>
+      <div class="opts"><label><input type="checkbox" id="sAll" checked> Врахувати дані з усіх розшифрованих сторінок</label></div>
+      <div class="qrow" style="margin:8px 0">
+        <button class="btn pri" id="findBtn">Знайти більше відомостей в інтернеті</button>
+        <button class="btn" id="findStop" hidden>Зупинити</button>
+      </div>
+      <div id="findOut" class="res"></div>
+    </section>
+  </main>
+
+  <div class="foot">Жовте — сумнівна літера, червоне — не прочитано. Нічого не домислюється. Використано токенів: <span id="tok">0</span>.
+    <div class="qrow" style="margin-top:10px">
+      <button class="btn sm" id="expTxt">Зберегти все (.txt)</button>
+      <button class="btn sm" id="shareTxt">Поділитися</button>
+      <button class="btn sm" id="copyAll">Копіювати все</button>
+      <button class="btn sm" id="clearAll">Очистити все</button>
+    </div>
+  </div>
+</div>
+
+<div class="shade" id="shade"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <h3 id="shT">Сумнівна літера</h3>
+  <p class="hint">Варіанти, які дозволяють видимі риски. Перший — найімовірніший. Можна вибрати свій.</p>
+  <img class="crop" id="shImg" alt="Збільшений фрагмент" hidden>
+  <div class="ctx" id="shCtx"></div>
+  <div id="shOpts"></div>
+  <div class="qrow" style="margin-top:8px"><button class="btn" id="shReset">Скинути вибір</button><button class="btn pri" id="shClose">Готово</button></div>
+</div>
+<div class="viewer" id="viewer"><button id="vClose">Закрити</button><img id="vImg" alt="Сторінка"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const N = window.Android || null;
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const API = 'https://api.anthropic.com/v1/messages';
+const items = [];
+let nextId = 1, running = false, paused = false, ctl = null, findCtl = null, noThinking = false, tokTotal = 0;
+const S = { key: '', q: 'max', verify: true, mMax: 'claude-opus-5-5', mEco: 'claude-sonnet-5-5', mQuick: 'claude-sonnet-5-5' };
+try { Object.assign(S, JSON.parse(localStorage.getItem('metr.s') || '{}')); } catch (e) {}
+try { tokTotal = +localStorage.getItem('metr.tok') || 0; } catch (e) {}
+function saveS() { try { localStorage.setItem('metr.s', JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- helpers ---------- */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c instanceof Node ? c : String(c)); }
+  return e;
+}
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3500); }
+function banner(m, bad) { const b = $('banner'); b.textContent = m || ''; b.hidden = !m; b.classList.toggle('bad', !!bad); }
+const arr = v => Array.isArray(v) ? v : [];
+const str = v => v == null ? '' : String(v);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const model = () => S.q === 'eco' ? S.mEco : S.mMax;
+function addTok(u) { if (!u) return 0; const n = (u.input_tokens || 0) + (u.output_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); tokTotal += n; $('tok').textContent = tokTotal.toLocaleString('uk'); try { localStorage.setItem('metr.tok', tokTotal); } catch (e) {} return n; }
+$('tok').textContent = tokTotal.toLocaleString('uk');
+
+/* ---------- network: native bridge (no CORS) or fetch ---------- */
+let rq = 0; const pend = new Map();
+window.__nativeResp = (id, status, body) => { const f = pend.get(id); if (f) { pend.delete(id); f({ status, body }); } };
+function post(url, headers, body, signal) {
+  if (signal && signal.aborted) return Promise.reject({ code: 'cancelled' });
+  if (N && N.request) return new Promise((res, rej) => {
+    const id = ++rq; pend.set(id, res);
+    if (signal) signal.addEventListener('abort', () => { if (pend.has(id)) { pend.delete(id); try { N.cancel(id); } catch (e) {} rej({ code: 'cancelled' }); } });
+    N.request(id, url, JSON.stringify(headers), body);
+  });
+  return fetch(url, { method: 'POST', headers, body, signal }).then(async r => ({ status: r.status, body: await r.text() }), e => { throw e && e.name === 'AbortError' ? { code: 'cancelled' } : { code: 'network', message: String(e) }; });
+}
+async function api(body, signal) {
+  const headers = { 'content-type': 'application/json', 'x-api-key': S.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const r = await post(API, headers, JSON.stringify(body), signal);
+    let j = null; try { j = JSON.parse(r.body); } catch (e) {}
+    if (r.status === 200 && j) return j;
+    const msg = j && j.error ? j.error.message : str(r.body).slice(0, 300);
+    if (r.status === 401 || r.status === 403) throw { code: 'bad_key', message: msg };
+    if (r.status === 400 && body.thinking && /thinking|budget/i.test(msg)) { noThinking = true; delete body.thinking; continue; }
+    if (r.status === 400 && /credit|balance|billing/i.test(msg)) throw { code: 'no_credit', message: msg };
+    if (r.status === 400 || r.status === 404 || r.status === 413) throw { code: 'bad_request', message: msg };
+    if (attempt < 4 && (r.status === 0 || r.status === 429 || r.status >= 500)) { await sleep([4000, 10000, 25000, 50000][attempt]); if (signal && signal.aborted) throw { code: 'cancelled' }; continue; }
+    throw { code: r.status === 429 ? 'rate' : 'upstream', message: msg };
+  }
+  throw { code: 'upstream', message: 'немає відповіді' };
+}
+async function ask({ mdl, system, content, max = 16000, think = 0, tools, signal, onRound }) {
+  const messages = [{ role: 'user', content }];
+  let usage = 0, all = [];
+  for (let turn = 0; turn < 6; turn++) {
+    const body = { model: mdl, max_tokens: max, messages };
+    if (system) body.system = system;
+    if (tools) body.tools = tools;
+    if (think && !noThinking) body.thinking = { type: 'enabled', budget_tokens: think };
+    const res = await api(body, signal);
+    usage += addTok(res.usage);
+    all = all.concat(arr(res.content));
+    if (onRound) onRound(all);
+    if (res.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: res.content }); continue; }
+    const text = arr(res.content).filter(b => b.type === 'text').map(b => b.text).join('');
+    return { text, all, stop: res.stop_reason, usage };
+  }
+  throw { code: 'upstream', message: 'забагато кроків' };
+}
+function parseJSON(t) {
+  t = str(t).trim();
+  try { return JSON.parse(t); } catch (e) {}
+  const f = t.match(/```(?:json)?\s*([\s\S]*?)```/); if (f) { try { return JSON.parse(f[1]); } catch (e) {} }
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) {} }
+  return null;
+}
+
+/* ---------- key setup ---------- */
+$('key').value = S.key; $('optQ').value = S.q; $('optVerify').checked = S.verify;
+$('mMax').value = S.mMax; $('mEco').value = S.mEco; $('mQuick').value = S.mQuick;
+for (const [id, k] of [['mMax', 'mMax'], ['mEco', 'mEco'], ['mQuick', 'mQuick']]) $(id).addEventListener('change', e => { S[k] = e.target.value.trim() || S[k]; saveS(); });
+$('optQ').addEventListener('change', e => { S.q = e.target.value; saveS(); });
+$('optVerify').addEventListener('change', e => { S.verify = e.target.checked; saveS(); });
+function keyUI() {
+  $('setup').open = !S.key;
+  $('setupSum').textContent = S.key ? 'Налаштування (ключ API збережено)' : 'Спочатку вставте ключ API';
+}
+$('keySave').addEventListener('click', async () => {
+  S.key = $('key').value.trim(); saveS(); keyUI();
+  if (!S.key) { $('keyState').textContent = 'Ключ порожній.'; return; }
+  $('keyState').textContent = 'Перевіряю…';
+  try { await api({ model: S.mQuick, max_tokens: 5, messages: [{ role: 'user', content: 'Reply: ok' }] }); $('keyState').textContent = 'Ключ працює ✓'; banner(''); run(); }
+  catch (e) { $('keyState').textContent = errText(e); }
+});
+keyUI();
+function errText(e) {
+  const c = e && e.code;
+  return c === 'bad_key' ? 'Ключ API не підходить. Перевірте його в налаштуваннях.'
+    : c === 'no_credit' ? 'На акаунті API закінчились кошти. Поповніть баланс на console.anthropic.com.'
+    : c === 'rate' ? 'Забагато запитів — сервіс просить зачекати.'
+    : c === 'network' || c === 'upstream' ? 'Немає зв\'язку з сервісом. Перевірте інтернет.'
+    : c === 'bad_request' ? 'Сервіс відхилив запит: ' + str(e.message).slice(0, 200)
+    : c === 'bad_image' ? 'Це зображення не відкривається. Збережіть як JPG і додайте знову.'
+    : c === 'bad_json' ? 'Відповідь обірвалась або має неправильний вигляд.'
+    : 'Помилка: ' + str(e && (e.message || e.code)).slice(0, 200);
+}
+
+/* ---------- adding pages ---------- */
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('script')); document.head.append(s); }); }
+async function pdfLib() {
+  if (window.pdfjsLib) return window.pdfjsLib;
+  await loadScript(PDFJS + 'pdf.worker.min.js');
+  await loadScript(PDFJS + 'pdf.min.js');
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+  return window.pdfjsLib;
+}
+function pushItem(o) {
+  const n = items.reduce((m, i) => Math.max(m, i.n), 0) + 1;
+  const it = Object.assign({ id: nextId++, key: Date.now().toString(36) + '-' + nextId, n, status: 'queued', step: 0, res: null, chosen: {}, view: 'page', zoom: 1, ov: 0 }, o);
+  items.push(it); return it;
+}
+async function addFiles(list, sorted = true) {
+  const files = [...list];
+  if (sorted) files.sort((a, b) => a.name.localeCompare(b.name, 'uk', { numeric: true }));
+  let added = 0;
+  for (const f of files) {
+    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+      try {
+        toast('Відкриваю PDF…');
+        const doc = await (await pdfLib()).getDocument({ data: await f.arrayBuffer() }).promise;
+        for (let p = 1; p <= doc.numPages; p++) { pushItem({ kind: 'pdf', pdf: doc, pageNo: p, name: f.name + ', с. ' + p }); added++; }
+      } catch (e) { toast('Не вдалося відкрити PDF «' + f.name + '». Потрібен інтернет.'); }
+    } else { pushItem({ kind: 'img', file: f, name: f.name || 'скан', url: URL.createObjectURL(f) }); added++; }
+  }
+  if (added) { toast('Додано сторінок: ' + added); renderAll(); run(); }
+}
+$('galBtn').addEventListener('click', () => $('galIn').click());
+$('galIn').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+$('camIn').addEventListener('change', e => { addFiles(e.target.files, false); e.target.value = ''; });
+$('scanBtn').addEventListener('click', () => {
+  if (N && N.scan) { scanBatch = []; N.scan(); } else $('camIn').click();
+});
+let scanBatch = [];
+function dataUrlToFile(d, name) {
+  const [head, b64] = d.split(','); const bin = atob(b64); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new File([u], name, { type: (head.match(/data:([^;]+)/) || [])[1] || 'image/jpeg' });
+}
+window.__scanned = d => { scanBatch.push(dataUrlToFile(d, 'скан ' + (scanBatch.length + 1) + '.jpg')); };
+window.__scanDone = () => { const b = scanBatch; scanBatch = []; if (b.length) addFiles(b, false); };
+window.__scanFail = () => { toast('Сканер недоступний — відкриваю камеру'); $('camIn').click(); };
+window.__back = () => {
+  if ($('sheet').classList.contains('on')) { closeSheet(); return true; }
+  if ($('viewer').classList.contains('on')) { closeViewer(); return true; }
+  return false;
+};
+
+/* ---------- images: decode, rotate, enhance, crop ---------- */
+async function decode(item) {
+  if (item.kind === 'img') {
+    let src;
+    try { src = await createImageBitmap(item.file, { imageOrientation: 'from-image' }); }
+    catch (e) {
+      try { src = await createImageBitmap(item.file); }
+      catch (e2) {
+        src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej({ code: 'bad_image' }); im.src = item.url; });
+      }
+    }
+    const w = src.naturalWidth || src.width, hh = src.naturalHeight || src.height;
+    const k = Math.min(1, 4200 / Math.max(w, hh));
+    const c = canvas(Math.round(w * k), Math.round(hh * k));
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    if (src.close) src.close();
+    return c;
+  }
+  if (item.kind === 'pdf') {
+    const page = await item.pdf.getPage(item.pageNo);
+    const v1 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: Math.min(3.5, 3200 / Math.max(v1.width, v1.height)) });
+    const c = canvas(Math.round(vp.width), Math.round(vp.height));
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    return c;
+  }
+  throw { code: 'bad_image' };
+}
+function canvas(w, hh) { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, hh); return c; }
+function rotate(src, deg) {
+  deg = ((+deg || 0) % 360 + 360) % 360;
+  if (!deg) return src;
+  const sw = deg % 180 ? src.height : src.width, sh = deg % 180 ? src.width : src.height;
+  const c = canvas(sw, sh), x = c.getContext('2d');
+  x.translate(sw / 2, sh / 2); x.rotate(deg * Math.PI / 180); x.drawImage(src, -src.width / 2, -src.height / 2);
+  return c;
+}
+function stretch(p, lo_q, hi_q, gamma) {
+  const hist = new Uint32Array(256), n = p.length / 4;
+  for (let i = 0; i < p.length; i += 4) hist[p[i]]++;
+  let lo = 0, hi = 255, acc = 0;
+  for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * lo_q) { lo = i; break; } }
+  acc = 0; for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * hi_q) { hi = i; break; } }
+  const span = Math.max(1, hi - lo), lut = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++) { const v = Math.min(1, Math.max(0, (i - lo) / span)); lut[i] = 255 * Math.pow(v, gamma); }
+  for (let i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = lut[p[i]];
+}
+function enhanceCanvas(c, method) {
+  if (!method || method === 'none') return;
+  const x = c.getContext('2d'), w = c.width, hh = c.height;
+  const d = x.getImageData(0, 0, w, hh), p = d.data;
+  let ch = -1;
+  if (method === 'ink') {
+    const s = [0, 0, 0], s2 = [0, 0, 0], step = 16; let n = 0;
+    for (let i = 0; i < p.length; i += 4 * step) { for (let k = 0; k < 3; k++) { s[k] += p[i + k]; s2[k] += p[i + k] * p[i + k]; } n++; }
+    let best = 0; for (let k = 0; k < 3; k++) { const v = s2[k] / n - (s[k] / n) ** 2; if (v > best) { best = v; ch = k; } }
+  }
+  for (let i = 0; i < p.length; i += 4) {
+    let y = ch >= 0 ? p[i + ch] : (p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000;
+    if (method === 'invert') y = 255 - y;
+    p[i] = p[i + 1] = p[i + 2] = y;
+  }
+  if (method === 'local' || method === 'ink') {
+    const bw = Math.max(4, Math.round(w / 28)), bh = Math.max(4, Math.round(hh / 28));
+    const g = canvas(w, hh); g.getContext('2d').putImageData(d, 0, 0);
+    const sm = canvas(bw, bh), sx = sm.getContext('2d'); sx.imageSmoothingQuality = 'high'; sx.drawImage(g, 0, 0, bw, bh);
+    const sm2 = canvas(Math.max(2, bw >> 2), Math.max(2, bh >> 2)); sm2.getContext('2d').drawImage(sm, 0, 0, sm2.width, sm2.height);
+    const bg = canvas(w, hh), bx = bg.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(sm2, 0, 0, w, hh);
+    const b = bx.getImageData(0, 0, w, hh).data;
+    for (let i = 0; i < p.length; i += 4) { const v = Math.min(255, p[i] * 235 / Math.max(8, b[i])); p[i] = p[i + 1] = p[i + 2] = v; }
+    stretch(p, 0.004, 0.003, 1.25);
+  } else stretch(p, 0.01, 0.01, method === 'invert' ? 1.1 : 1.15);
+  x.putImageData(d, 0, 0);
+}
+function cut(src, r, maxSide, method) {
+  const [sx, sy, sw, sh] = r;
+  const k = Math.min(2.5, maxSide / Math.max(sw, sh));
+  const c = canvas(Math.round(sw * k), Math.round(sh * k)), x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  enhanceCanvas(c, method);
+  return c.toDataURL('image/jpeg', 0.88);
+}
+const imgBlock = d => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: d.slice(d.indexOf(',') + 1) } });
+function grid(W, H, cols, rows, ov = 0.08) {
+  const out = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const cw = W / cols, ch = H / rows;
+    const sx = Math.max(0, x * cw - cw * ov), sy = Math.max(0, y * ch - ch * ov);
+    out.push([sx, sy, Math.min(W - sx, cw * (1 + 2 * ov)), Math.min(H - sy, ch * (1 + 2 * ov))]);
+  }
+  return out;
+}
+const pm = (r, W, H) => `x ${Math.round(r[0] / W * 1000)}–${Math.round((r[0] + r[2]) / W * 1000)}, y ${Math.round(r[1] / H * 1000)}–${Math.round((r[1] + r[3]) / H * 1000)}`;
+async function savePreview(item, src) {
+  const k = Math.min(1, 1300 / Math.max(src.width, src.height));
+  const c = canvas(Math.round(src.width * k), Math.round(src.height * k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  item.preview = c.toDataURL('image/jpeg', 0.8); item.ratio = src.height / src.width;
+  if (!item.url) item.url = item.preview;
+  idbPut('p' + item.key, item.preview);
+}
+
+/* ---------- prompts ---------- */
+const ROLE = `You are a senior paleographer and archivist of Eastern European historical documents (17th to early 20th century): parish metric books (births/baptisms, marriages, deaths) of Orthodox, Greek-Catholic, Roman-Catholic, Lutheran and Jewish communities, revision lists (ревізькі казки), confession lists (сповідні розписи), censuses, land, court and manor records, inventories, letters. Languages: Church Slavonic, pre-1918 Russian, Old Ukrainian/Ruthenian, Ukrainian, Polish, Latin, German (Kurrent/Sütterlin), Yiddish/Hebrew, Romanian, Hungarian. Images may be faded, low-contrast, black-and-white or grayscale scans, microfilm negatives, photos with glare or shadows.`;
+const MARKS = `TRANSCRIPTION RULES - accuracy over completeness:
+1. Write exactly what is written, letter by letter. Never invent, never fill gaps from expectations, never modernise spelling. Keep old letters (ѣ і ї ѳ ѵ ъ ѡ ѯ ѱ ꙋ ѧ ł ß ſ ...), original word order and abbreviations as written; titlo as ҃ after its letter; superscript letters as ^(х).
+2. A letter you are not sure of, where the visible strokes allow several readings: {most_likely|other|other} - only readings the strokes really allow, at most 4, best first. Example: Іва{н|и}ъ.
+3. A whole word you are not sure of: {{reading1|reading2}}.
+4. Cannot be read at all: [?] one letter, [...] several letters, [нерозбірливо] a word or more. Physically damaged/missing: [пошкоджено]. Never guess these.
+5. Names, surnames, dates, ages, numbers and place names matter most: check every letter and mark any doubt.`;
+const ANALYZE = `${ROLE}
+First look at this page to PLAN how to read it. Do not transcribe. Reply with ONLY JSON:
+{"rotation":0,"pages":1,"doc_type":"тип документа українською","language":"","script":"","layout":"table|text|form|mixed","columns":0,"column_headers":["заголовки колонок як надруковано/написано"],"density":"low|medium|high","lines":0,"condition":["fine|faded|low_contrast|black_white|grayscale|negative|stains|bleed_through|blur|dark|glare|uneven_light|cropped"],"ink":"dark|brown|faded|pencil|white_on_black","enhance":"none|contrast|local|ink|invert","special":"особливості читання українською: напр. титла, латинські скорочення, буквені цифри, курент","plan":"1-2 речення українською: як найкраще читати цю сторінку"}
+rotation = degrees CLOCKWISE needed to make the text upright (0, 90, 180, 270). pages = 2 if the image shows a two-page spread. lines = approximate number of written lines (or table rows). enhance: "none" clear dark ink; "contrast" grey/flat scan; "local" faded or unevenly lit / stained / black-and-white scans with grey background; "ink" faded brown ink on yellowed colour paper; "invert" white text on black (microfilm negative).`;
+function hintsFor(a) {
+  const t = (a.language + ' ' + a.script + ' ' + a.doc_type + ' ' + a.special).toLowerCase(), out = [];
+  if (/церковнослов|church|slavon/.test(t)) out.push('Church Slavonic: keep titla and superscripts; numbers written with letters (а҃=1, в҃=2, і҃=10 ...) stay as written in the transcription, give the digits in "modern" and data.');
+  if (/латин|latin/.test(t)) out.push('Latin: keep abbreviations exactly (fil., leg., cath., ux., p.) with their marks; do not expand inside the transcription.');
+  if (/поль|polish/.test(t)) out.push('Polish: keep ł ś ż ź ć ń ą ę ó as written; old forms like "Działo się" and written-out numbers stay as written.');
+  if (/нім|german|курент|kurrent|sütterlin/.test(t)) out.push('German Kurrent: e/n, u/n, s/ſ, h/k look alike - mark such doubts.');
+  if (/їдиш|ідиш|іврит|yiddish|hebrew/.test(t)) out.push('Hebrew script runs right to left: write each line in its natural order.');
+  if (/рос|russian|скоропис|cursive/.test(t)) out.push('Russian cursive: т looks like m, д has a loop, в/б/з/э are easy to confuse - check each.');
+  if (a.layout === 'table' || a.layout === 'form' || a.columns > 1) out.push(`It is a TABLE/FORM with about ${a.columns || '?'} columns${arr(a.column_headers).length ? ' (headers: ' + arr(a.column_headers).slice(0, 14).join(' | ') + ')' : ''}. Give each filled cell as an item with "row" and "col"; printed headers as "h" items.`);
+  return out.join('\n');
+}
+function planFor(a, W, H, mode) {
+  let cols, rows;
+  const land = W > H * 1.1;
+  const dense = a.density === 'high' || a.lines > 32 || a.columns >= 7;
+  const mid = a.density === 'medium' || a.lines > 16 || a.columns >= 4;
+  if (a.pages === 2 || land) { cols = dense ? 3 : 2; rows = dense ? 3 : mid ? 2 : 1; }
+  else { cols = dense ? 2 : mid ? 2 : 1; rows = dense ? 3 : mid ? 2 : 2; }
+  if (mode === 'again') { cols = Math.min(4, cols + 1); rows = Math.min(4, rows + 1); }
+  while (cols * rows > 9) rows--;
+  const cond = arr(a.condition);
+  let enh = ['none', 'contrast', 'local', 'ink', 'invert'].includes(a.enhance) ? a.enhance : 'contrast';
+  if (cond.includes('negative') || a.ink === 'white_on_black') enh = 'invert';
+  else if (enh === 'none' && cond.some(c => /faded|low_contrast|black_white|grayscale|uneven|stains|dark/.test(c))) enh = 'local';
+  if (mode === 'again') enh = enh === 'local' ? 'ink' : enh === 'ink' ? 'contrast' : enh === 'invert' ? 'invert' : 'local';
+  const alt = enh === 'local' ? 'contrast' : enh === 'invert' ? 'invert' : 'local';
+  return { cols, rows, enh, alt };
+}
+const ENH = { none: 'без обробки', contrast: 'підсилений контраст', local: 'вирівняний фон і підсилене чорнило (для вицвілих і ч/б сканів)', ink: 'виділення каналу чорнила (вицвіле буре чорнило)', invert: 'інверсія негативу мікрофільму' };
+function transcribePrompt(a, plan, tiles, W, H, prev, ctxPrev) {
+  return `${ROLE}
+
+TASK: diplomatic, letter-by-letter transcription that PRESERVES THE LAYOUT of the page, plus extracted data.
+
+PLAN FROM A FIRST LOOK (correct it if wrong): ${JSON.stringify({ doc_type: a.doc_type, language: a.language, script: a.script, layout: a.layout, columns: a.columns, condition: a.condition, special: a.special })}
+${hintsFor(a)}
+
+IMAGES: image 1 = the whole page (${ENH[plan.enh]}). Images 2..${tiles.length + 1} = enlarged overlapping fragments, positions on the page in 0-1000 coordinates (x from left, y from top): ${tiles.map((r, i) => (i + 2) + ': ' + pm(r, W, H)).join('; ')}. Read the letters from the fragments; take positions from the whole page. Overlaps repeat text - output each line once.
+
+${MARKS}
+6. Printed parts of forms are transcribed too (as "h" items).
+7. "legibility" = honest 0-100 estimate of how much text you read with certainty.
+
+LAYOUT: "items" in reading order. Each item = ONE written line of text (or one table cell). "b":[x,y,w,h] its tight box on the WHOLE page in integers 0-1000 (x,y top-left corner; relative to page width and height). "k": "h" printed heading/form text, "t" handwritten line, "cell" table cell (then also "row" and "col" numbers from 0; several lines inside one cell joined with \\n), "m" margin note, "s" stamp/seal/signature. No empty cells.
+
+OUTSIDE "items" write in Ukrainian. "modern": the content in modern Ukrainian (expand abbreviations, letters-as-numbers to digits), every uncertain part with "(?)", nothing added that is not on the page; keep it under 3000 characters. Dates: date_original as written, date_modern normal form (e.g. "12 березня 1823, ст. ст."); never invent a year.
+${prev ? '\nThis is a REPEATED reading with different image processing. A previous reading (may contain errors) is below; re-examine every letter, keep marks unless strokes clearly decide.\n' + prev.slice(0, 15000) : ''}${ctxPrev}
+
+Reply with ONLY JSON:
+{"doc_type":"","language":"","script":"","approx_date":"","legibility":0,"items":[{"b":[0,0,0,0],"k":"t","t":"..."}],"modern":"","records":[{"kind":"народження|хрещення|шлюб|смерть|сповідь|ревізія|земельний|інше","date_original":"","date_modern":"","place":"","people":[{"name":"як у документі","role":"дитина|батько|мати|хрещений|хрещена|наречений|наречена|померлий|свідок|священник|власник|інше","age":"","estate":"стан","place":"","uncertain":false}],"note":""}],"places":[""],"surnames":[""],"years":[1823],"notes":["що було важко прочитати і чому"]}`;
+}
+function verifyPrompt(list, method) {
+  return `${ROLE}
+You are VERIFYING doubtful places of an existing transcription. Each image is an enlarged crop (${ENH[method]}) around one item (a line or a table cell) of the page; it may include neighbouring lines - the item is the one in the middle.
+${MARKS}
+For each fragment: look at the strokes letter by letter and return the corrected FULL text of that item. Resolve or narrow a mark ONLY when the enlarged strokes clearly show it; if still unsure keep the mark or widen the options. Also fix any other letter that is clearly wrong. If the crop does not contain this text (box misplaced), return "miss":true.
+Fragments:
+${list.map((x, j) => `image ${j + 1} -> item ${x.i}: ${JSON.stringify(x.t)}`).join('\n')}
+Reply with ONLY JSON: {"fixes":[{"i":0,"t":"..."}],"legibility_after":0,"notes":["українською, коротко"]}`;
+}
+function ctxPrevPage(item) {
+  const prev = items.filter(i => i.n < item.n && i.res).sort((a, b) => b.n - a.n)[0];
+  if (!prev) return '';
+  const r = prev.res;
+  return `\n\nContext from the previous page of the same batch (a HINT only - use it to recognise a place, priest's name or form layout ONLY when the strokes on this page clearly match; never copy from it): ${JSON.stringify({ doc_type: r.doc_type, language: r.language, approx_date: r.approx_date, places: arr(r.places).slice(0, 6) })}`;
+}
+function normalize(r) {
+  if (!r || typeof r !== 'object') throw { code: 'bad_json' };
+  const num = v => Math.max(0, Math.min(1000, Math.round(Number(v) || 0)));
+  return {
+    doc_type: str(r.doc_type), language: str(r.language), script: str(r.script), approx_date: str(r.approx_date),
+    legibility: Math.max(0, Math.min(100, Number(r.legibility) || 0)),
+    items: arr(r.items).filter(x => x && str(x.t).trim()).map(x => { const b = arr(x.b).map(num); return { b: [b[0] || 0, b[1] || 0, Math.max(5, b[2] || 0), Math.max(5, b[3] || 0)], k: ['h', 't', 'cell', 'm', 's'].includes(x.k) ? x.k : 't', t: str(x.t), row: x.row == null ? null : +x.row, col: x.col == null ? null : +x.col }; }),
+    modern: str(r.modern),
+    records: arr(r.records).map(x => ({ kind: str(x && x.kind), date_original: str(x && x.date_original), date_modern: str(x && x.date_modern), place: str(x && x.place), note: str(x && x.note),
+      people: arr(x && x.people).map(p => ({ name: str(p && p.name), role: str(p && p.role), age: str(p && p.age), estate: str(p && p.estate), place: str(p && p.place), uncertain: !!(p && p.uncertain) })) })),
+    places: arr(r.places).map(str).filter(Boolean), surnames: arr(r.surnames).map(str).filter(Boolean),
+    years: arr(r.years).map(Number).filter(y => y > 1000 && y < 2100), notes: arr(r.notes).map(str).filter(Boolean)
+  };
+}
+const MARK_RE = /\{[^{}]*\}|\[(?:\?|\.\.\.|…|нерозб|пошкодж)[^\]]*\]/;
+function doubtRate(res) {
+  const t = res.items.map(i => i.t).join(' ');
+  const m = (t.match(/\{[^{}]*\}|\[(?:\?|\.\.\.|…|нерозб|пошкодж)[^\]]*\]/g) || []).length;
+  return m / Math.max(1, t.split(/\s+/).filter(Boolean).length);
+}
+
+/* ---------- the plan for one page ---------- */
+async function processItem(item, mode) {
+  const t0 = Date.now(); item.err = null; ctl = new AbortController(); const sig = ctl.signal;
+  const set = (step, note) => { item.status = 'busy'; item.step = step; if (note) item.stepNote = note; renderCard(item); renderQueue(); };
+  let src = null;
+  try {
+    set(1, 'Дивлюсь на сторінку: мова, письмо, таблиця чи текст, стан скану');
+    const raw = await decode(item);
+    let a = item.analysis;
+    if (!a || mode !== 'again') {
+      const ov = cut(raw, [0, 0, raw.width, raw.height], 1400, 'none');
+      const r = await ask({ mdl: S.mQuick, content: [imgBlock(ov), { type: 'text', text: ANALYZE }], max: 1500, signal: sig });
+      a = parseJSON(r.text) || {};
+      a.rotation = [0, 90, 180, 270].includes(+a.rotation) ? +a.rotation : 0;
+      a.columns = +a.columns || 0; a.lines = +a.lines || 0; a.pages = +a.pages || 1;
+      for (const k of ['doc_type', 'language', 'script', 'special', 'plan', 'layout', 'density', 'enhance', 'ink']) a[k] = str(a[k]);
+      a.condition = arr(a.condition).map(str);
+      item.analysis = a;
+    }
+    src = rotate(raw, a.rotation);
+    await savePreview(item, src);
+    const W = src.width, H = src.height, plan = planFor(a, W, H, mode);
+    item.plan = plan;
+    set(2, `${a.doc_type || 'документ'}${a.language ? ', ' + a.language : ''}${a.layout === 'table' ? ', таблиця' + (a.columns ? ' на ' + a.columns + ' колонок' : '') : ''}. ${a.rotation ? 'Повертаю на ' + a.rotation + '°. ' : ''}Обробка: ${ENH[plan.enh]}; ${plan.cols * plan.rows} збільшених фрагментів.`);
+    const tiles = grid(W, H, plan.cols, plan.rows);
+    const imgs = [imgBlock(cut(src, [0, 0, W, H], 1568, plan.enh))];
+    for (const t of tiles) imgs.push(imgBlock(cut(src, t, 1568, plan.enh)));
+    set(3, 'Читаю буква в букву' + (S.q === 'max' ? ' (максимальна точність)' : ''));
+    const prevText = mode === 'again' && item.res ? item.res.items.map(i => i.t).join('\n') : '';
+    const r3 = await ask({ mdl: model(), content: [...imgs, { type: 'text', text: transcribePrompt(a, plan, tiles, W, H, prevText, ctxPrevPage(item)) }], max: 32000, think: 6000, signal: sig });
+    const j = parseJSON(r3.text);
+    if (!j) { item.raw = r3.text.slice(0, 4000); throw { code: 'bad_json' }; }
+    const res = normalize(j);
+    item.res = res; item.chosen = {}; item.verified = 0;
+    renderCard(item);
+    const doubt = res.items.map((x, i) => ({ i, t: x.t, b: x.b })).filter(x => MARK_RE.test(x.t));
+    if (S.verify && doubt.length) {
+      const pick = doubt.slice(0, 14);
+      set(4, `Перевіряю ${pick.length} сумнівн${pick.length === 1 ? 'е місце' : 'их місць'}: збільшую і обробляю по-іншому (${ENH[plan.alt]})`);
+      const crops = pick.map(x => {
+        const [bx, by, bw, bh] = x.b, px = bw * 0.12 + 25, py = bh * 1.1 + 12;
+        const x0 = Math.max(0, bx - px), y0 = Math.max(0, by - py), x1 = Math.min(1000, bx + bw + px), y1 = Math.min(1000, by + bh + py);
+        return imgBlock(cut(src, [x0 / 1000 * W, y0 / 1000 * H, (x1 - x0) / 1000 * W, (y1 - y0) / 1000 * H], 1400, plan.alt));
+      });
+      try {
+        const r4 = await ask({ mdl: model(), content: [...crops, { type: 'text', text: verifyPrompt(pick, plan.alt) }], max: 8000, think: 3000, signal: sig });
+        const v = parseJSON(r4.text);
+        if (v) {
+          let n = 0;
+          for (const f of arr(v.fixes)) { const it = res.items[+f.i]; if (it && !f.miss && str(f.t).trim()) { if (it.t !== f.t) n++; it.t = str(f.t); } }
+          if (+v.legibility_after > 0) res.legibility = Math.max(0, Math.min(100, +v.legibility_after));
+          res.notes = res.notes.concat(arr(v.notes).map(str)); item.verified = n;
+        }
+      } catch (e) { if (e && e.code === 'cancelled') throw e; res.notes.push('Перевірку збільшенням не вдалося виконати: ' + errText(e)); }
+    }
+    item.status = 'done'; item.step = 5; item.ms = Date.now() - t0; item.mode = mode || 'first';
+  } catch (e) {
+    const c = e && e.code;
+    if (c === 'cancelled') { item.status = item.res ? 'done' : 'queued'; }
+    else if (c === 'bad_key' || c === 'no_credit') { item.status = item.res ? 'done' : 'queued'; paused = true; banner(errText(e), true); $('setup').open = true; }
+    else if (c === 'rate' || c === 'network' || c === 'upstream') { item.status = item.res ? 'done' : 'queued'; paused = true; banner(errText(e) + ' Натисніть «Продовжити», коли буде зв\'язок.', true); }
+    else { item.status = item.res ? 'done' : 'error'; item.err = errText(e); }
+  } finally { ctl = null; }
+  save(); renderCard(item); renderQueue(); renderIndex();
+}
+async function run() {
+  if (running) return;
+  if (!S.key) { if (items.some(i => i.status === 'queued')) { banner('Вставте ключ API в налаштуваннях — і читання почнеться.', true); $('setup').open = true; } return; }
+  running = true; awake(true);
+  try {
+    while (!paused) {
+      const job = items.find(i => i.status === 'again') || items.find(i => i.status === 'queued');
+      if (!job) break;
+      await processItem(job, job.status === 'again' ? 'again' : '');
+    }
+  } finally { running = false; awake(false); renderQueue(); }
+}
+function awake(on) { try { if (N && N.keepAwake) N.keepAwake(on); } catch (e) {} }
+$('pauseBtn').addEventListener('click', () => {
+  if (running && !paused) { paused = true; if (ctl) ctl.abort(); }
+  else { paused = false; banner(''); run(); }
+  renderQueue();
+});
+
+/* ---------- storage ---------- */
+let dbP = null;
+function idb() { if (!dbP) dbP = new Promise((res, rej) => { try { const r = indexedDB.open('metryky', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return dbP; }
+async function idbPut(k, v) { try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) {} }
+async function idbGet(k) { try { const db = await idb(); return await new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function idbClear() { try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').clear(); } catch (e) {} }
+function save() {
+  try {
+    const keep = items.filter(i => i.res).map(i => ({ key: i.key, n: i.n, name: i.name, res: i.res, chosen: i.chosen, analysis: i.analysis, plan: i.plan, verified: i.verified, ratio: i.ratio, mode: i.mode }));
+    localStorage.setItem('metr.items', JSON.stringify(keep));
+  } catch (e) { toast('Пам\'ять телефона для збереження заповнена — збережіть результати у файл.'); }
+}
+async function restore() {
+  let old = []; try { old = JSON.parse(localStorage.getItem('metr.items') || '[]'); } catch (e) {}
+  for (const o of old) { const it = pushItem(Object.assign({ kind: 'old' }, o, { status: 'done', step: 5 })); it.n = o.n; }
+  renderAll();
+  for (const it of items) { const p = await idbGet('p' + it.key); if (p) { it.preview = p; it.url = p; renderCard(it); } }
+  renderQueue();
+}
+
+/* ---------- queue UI ---------- */
+function renderQueue() {
+  const q = $('queue'); q.hidden = !items.length;
+  if (!items.length) return;
+  const done = items.filter(i => i.status === 'done').length, err = items.filter(i => i.status === 'error').length;
+  const left = items.filter(i => ['queued', 'busy', 'again'].includes(i.status)).length;
+  const cur = items.find(i => i.status === 'busy');
+  const ms = items.filter(i => i.ms); const avg = ms.length ? ms.reduce((s, i) => s + i.ms, 0) / ms.length : 120000;
+  const t = $('qtxt'); t.textContent = '';
+  t.append(h('b', { text: 'Готово ' + done + ' з ' + items.length }), err ? ' · помилок ' + err : '',
+    cur ? ' · стор. ' + cur.n + ', крок ' + cur.step + ' з 4' : (paused && left ? ' · на паузі' : ''),
+    left && !paused && running ? ' · ще ≈' + Math.ceil(left * avg / 60000) + ' хв' : '');
+  $('barI').style.width = (done + err) / items.length * 100 + '%';
+  $('pauseBtn').textContent = running && !paused ? 'Пауза' : 'Продовжити';
+  $('pauseBtn').hidden = !left;
+  const th = $('thumbs'); th.textContent = '';
+  for (const i of items) {
+    const b = h('button', { class: 'th ' + i.status, 'aria-label': 'Сторінка ' + i.n, onclick: () => { showTab('pages'); const c = $('card' + i.id); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, h('span', { text: i.n }));
+    if (i.url) b.style.backgroundImage = 'url("' + i.url + '")';
+    th.append(b);
+  }
+}
+
+/* ---------- marks ---------- */
+const TOKEN = /\{\{([^{}]+)\}\}|\{([^{}]+)\}|(\[[^\]]*\])/g;
+function parse(s) {
+  const out = []; let last = 0, m; TOKEN.lastIndex = 0;
+  while ((m = TOKEN.exec(s))) {
+    if (m.index > last) out.push({ t: 'txt', v: s.slice(last, m.index) });
+    if (m[1] != null) out.push({ t: 'u', w: true, o: m[1].split('|').map(x => x.trim()).filter(Boolean) });
+    else if (m[2] != null) out.push({ t: 'u', w: false, o: m[2].split('|').filter(x => x !== '') });
+    else out.push(/^\[(\?|\.\.\.|…|нерозб|пошкодж)/.test(m[3]) ? { t: 'ill', v: m[3] } : { t: 'txt', v: m[3] });
+    last = TOKEN.lastIndex;
+  }
+  if (last < s.length) out.push({ t: 'txt', v: s.slice(last) });
+  return out;
+}
+function plain(item, ii, s) { let k = 0; return parse(s).map(p => p.t === 'u' ? (p.o[item.chosen[ii + ':' + k++] ?? 0] || p.o[0] || '') : p.v).join(''); }
+function marked(item, ii, s) {
+  const frag = document.createDocumentFragment(); let k = 0;
+  for (const p of parse(s)) {
+    if (p.t === 'txt') frag.append(p.v);
+    else if (p.t === 'ill') frag.append(h('span', { class: 'ill', text: p.v }));
+    else {
+      const key = ii + ':' + k++, ch = item.chosen[key];
+      frag.append(h('button', { class: 'u' + (ch != null ? ' set' : ''), 'aria-label': 'Сумнівне місце: ' + p.o.join(' або '), onclick: e => { e.stopPropagation(); openSheet(item, ii, key, p, s); } }, p.o[ch ?? 0] || '?'));
+    }
+  }
+  return frag;
+}
+const clean = s => str(s).replace(/\{\{([^{}|]*)[^{}]*\}\}/g, '$1').replace(/\{([^{}|]*)[^{}]*\}/g, '$1').replace(/\s+/g, ' ').trim();
+
+/* ---------- page card ---------- */
+const STEPS = ['Огляд сторінки', 'План і підготовка зображень', 'Розшифровка', 'Перевірка сумнівних місць'];
+function legColor(v) { return v >= 80 ? 'var(--ok)' : v >= 55 ? '#c99a00' : 'var(--bad)'; }
+function renderCard(item) {
+  const old = $('card' + item.id), r = item.res, a = item.analysis;
+  const card = h('article', { class: 'card', id: 'card' + item.id },
+    h('div', { class: 'chead' },
+      h('button', { class: 'cimg', 'aria-label': 'Відкрити фото сторінки', onclick: () => openViewer(item), style: item.url ? 'background-image:url("' + item.url + '")' : null }),
+      h('div', { class: 'cmeta' },
+        h('h3', { text: 'Стор. ' + item.n + (r && r.doc_type ? ' · ' + r.doc_type : a && a.doc_type ? ' · ' + a.doc_type : '') }),
+        h('p', { text: [r && r.approx_date, r && r.language, item.mode === 'again' ? 'перечитано іншим способом' : '', item.verified ? 'виправлено при перевірці: ' + item.verified : ''].filter(Boolean).join(' · ') || item.name }),
+        r ? h('div', { class: 'leg' }, 'Чіткість ' + r.legibility + '%', h('span', { class: 'm' }, h('i', { style: 'width:' + r.legibility + '%;background:' + legColor(r.legibility) }))) : null)));
+  if (item.status === 'busy' || item.status === 'queued' || item.status === 'again') {
+    card.append(h('ol', { class: 'steps' }, STEPS.map((s, i) => {
+      const n = i + 1, st = item.status !== 'busy' ? '' : n < item.step ? 'ok' : n === item.step ? 'now' : '';
+      return h('li', { class: st }, h('b', { text: st === 'ok' ? '✓' : st === 'now' ? '●' : n }), h('span', {}, s, st === 'now' && item.stepNote ? h('small', { text: item.stepNote }) : null));
+    })));
+    if (item.status !== 'busy') card.append(h('div', { class: 'status', text: 'У черзі.' }));
+  }
+  if (item.status === 'error') {
+    card.append(h('div', { class: 'status' }, h('b', { text: item.err || 'Помилка.' })));
+    if (item.raw) card.append(h('div', { class: 'pane' }, h('pre', { class: 'raw', text: item.raw })));
+    if (item.kind !== 'old') card.append(h('div', { class: 'acts' }, h('button', { class: 'btn pri sm', text: 'Спробувати ще раз', onclick: () => { item.status = 'queued'; renderCard(item); run(); } })));
+  }
+  if (r && item.status !== 'busy') {
+    const views = [['page', 'Як на сторінці'], ['text', 'Текстом'], ['modern', 'Сучасною мовою'], ['data', 'Дані (' + r.records.length + ')'], ['plan', 'План і примітки']];
+    card.append(h('div', { class: 'sub', role: 'tablist' }, views.map(([k, l]) => h('button', { role: 'tab', 'aria-selected': String(item.view === k), text: l, onclick: () => { item.view = k; renderCard(item); } }))));
+    const pane = h('div', { class: 'pane' });
+    const legend = h('p', { class: 'keyl' }, h('span', {}, h('span', { class: 'u' }, 'а'), ' сумнівна літера — торкніться'), h('span', {}, h('span', { class: 'ill' }, '[?]'), ' не видно'));
+    if (item.view === 'page') pane.append(legend, pageView(item));
+    else if (item.view === 'text') pane.append(legend, textView(item));
+    else if (item.view === 'modern') pane.append(h('p', { class: 'modern', text: r.modern || '—' }));
+    else if (item.view === 'data') pane.append(dataView(item));
+    else pane.append(planView(item));
+    card.append(pane);
+    const acts = h('div', { class: 'acts' },
+      h('button', { class: 'btn sm', text: 'Копіювати', onclick: () => copy(pageText(item, false)) }),
+      h('button', { class: 'btn pri sm', text: 'Знайти більше в інтернеті', onclick: () => { fillSearch(pageQuery(r)); $('sAll').checked = false; find(item); } }));
+    if (item.kind !== 'old' && item.status === 'done') acts.prepend(h('button', { class: 'btn sm', text: 'Перечитати іншим способом', onclick: () => { item.status = 'again'; renderCard(item); renderQueue(); run(); } }));
+    card.append(acts);
+  }
+  if (old) old.replaceWith(card);
+  else {
+    const after = items.filter(i => i.n > item.n).map(i => $('card' + i.id)).find(Boolean);
+    after ? $('pages').insertBefore(card, after) : $('pages').append(card);
+  }
+  $('empty').hidden = items.length > 0;
+}
+function pageView(item) {
+  const r = item.res, ratio = item.ratio || 1.4;
+  const wrap = h('div');
+  const tools = h('div', { class: 'tools' },
+    h('button', { class: 'btn sm', text: '−', 'aria-label': 'Зменшити', onclick: () => { item.zoom = Math.max(1, item.zoom - 0.5); renderCard(item); } }),
+    h('span', { text: Math.round(item.zoom * 100) + '%' }),
+    h('button', { class: 'btn sm', text: '+', 'aria-label': 'Збільшити', onclick: () => { item.zoom = Math.min(4, item.zoom + 0.5); renderCard(item); } }),
+    item.preview ? h('label', {}, 'Оригінал під текстом ', h('input', { type: 'range', min: 0, max: 100, value: item.ov, oninput: e => { item.ov = +e.target.value; const pg = wrap.querySelector('.pg'); pg.classList.toggle('ov', item.ov > 0); const im = pg.querySelector('img'); if (im) im.style.opacity = item.ov / 100; } })) : null);
+  const pg = h('div', { class: 'pg box' + (item.ov > 0 ? ' ov' : ''), style: 'width:' + item.zoom * 100 + '%;aspect-ratio:1/' + ratio });
+  if (item.preview) pg.append(h('img', { src: item.preview, alt: '', style: 'opacity:' + item.ov / 100 }));
+  r.items.forEach((it, ii) => {
+    const [x, y, w, hh] = it.b, lines = it.t.split('\n'), len = Math.max(...lines.map(l => clean(l).length), 1);
+    const fh = (hh / 1000) * ratio * 100 * 0.8 / lines.length, fw = (w / 1000) * 100 / (0.5 * len);
+    const fs = Math.max(0.6, Math.min(fh, fw, 6));
+    const el = h('div', { class: 'it ' + (it.k === 'h' ? 'h' : it.k === 's' ? 's' : ''), style: `left:${x / 10}%;top:${y / 10}%;min-width:${w / 10}%;font-size:${fs.toFixed(2)}cqw` });
+    el.append(marked(item, ii, it.t));
+    pg.append(el);
+  });
+  wrap.append(tools, h('div', { class: 'pgw' }, pg));
+  return wrap;
+}
+function textView(item) {
+  const r = item.res, box = h('div', { class: 'tx' });
+  let n = 0;
+  for (let i = 0; i < r.items.length;) {
+    const it = r.items[i];
+    if (it.k === 'cell') {
+      const cells = []; while (i < r.items.length && r.items[i].k === 'cell') { cells.push([i, r.items[i]]); i++; }
+      const rows = [...new Set(cells.map(([, c]) => c.row ?? 0))].sort((a, b) => a - b);
+      const cols = Math.max(...cells.map(([, c]) => c.col ?? 0)) + 1;
+      const tb = h('tbody');
+      for (const ro of rows) {
+        const tr = h('tr');
+        for (let c = 0; c < cols; c++) { const hit = cells.find(([, x]) => (x.row ?? 0) === ro && (x.col ?? 0) === c); const td = h('td'); if (hit) td.append(marked(item, hit[0], hit[1].t)); tr.append(td); }
+        tb.append(tr);
+      }
+      box.append(h('div', { class: 'scroll' }, h('table', { class: 'cells' }, tb)));
+    } else {
+      box.append(h('div', { class: 'ln' + (it.k === 'h' ? ' h' : '') }, h('i', { text: ++n }), h('div', {}, it.k === 'm' ? '[на полях] ' : it.k === 's' ? '[печатка/підпис] ' : '', marked(item, i, it.t))));
+      i++;
+    }
+  }
+  if (!r.items.length) box.append(h('p', { class: 'hint', text: 'Тексту не знайдено.' }));
+  return box;
+}
+function dataView(item) {
+  const r = item.res, pane = h('div');
+  if (r.years.length || r.places.length) pane.append(h('div', { class: 'chips' },
+    r.years.map(y => h('button', { class: 'chip', text: y, onclick: () => fillSearch({ years: (y - 10) + '–' + (y + 10) }) })),
+    r.places.map(p => h('button', { class: 'chip', text: clean(p), onclick: () => fillSearch({ place: clean(p) }) }))));
+  for (const rec of r.records) pane.append(h('div', { class: 'rec' },
+    h('h4', {}, rec.kind || 'Запис', ' ', h('small', { text: [rec.date_modern || rec.date_original, rec.place].filter(Boolean).join(' · ') })),
+    h('ul', { class: 'ppl' }, rec.people.map(p => h('li', {}, h('span', { class: 'r', text: p.role || '—' }),
+      h('span', {}, h('button', { class: 'chip', style: 'min-height:32px', text: clean(p.name) || '—', onclick: () => fillSearch(personQuery(p, rec, r)) }),
+        ' ' + [p.age && 'вік ' + p.age, p.estate, p.place].filter(Boolean).join(', '), p.uncertain ? h('span', { class: 'warn', text: ' (?) перевірити' }) : null)))),
+    rec.note ? h('p', { class: 'hint', text: rec.note }) : null));
+  if (!r.records.length) pane.append(h('p', { class: 'hint', text: 'Окремих записів не виділено.' }));
+  return pane;
+}
+function planView(item) {
+  const a = item.analysis || {}, p = item.plan, r = item.res, pane = h('div');
+  pane.append(h('ul', { class: 'notes' },
+    a.doc_type ? h('li', { text: 'Документ: ' + a.doc_type }) : null,
+    (r.language || a.language) ? h('li', { text: 'Мова: ' + (r.language || a.language) + (r.script ? ' · письмо: ' + r.script : '') }) : null,
+    a.layout ? h('li', { text: 'Будова: ' + ({ table: 'таблиця', text: 'суцільний текст', form: 'бланк', mixed: 'змішана' }[a.layout] || a.layout) + (a.columns ? ', колонок: ' + a.columns : '') }) : null,
+    arr(a.condition).length ? h('li', { text: 'Стан скану: ' + arr(a.condition).join(', ') }) : null,
+    p ? h('li', { text: 'Обробка: ' + ENH[p.enh] + '; фрагментів: ' + p.cols * p.rows + '; перевірка: ' + ENH[p.alt] }) : null,
+    a.plan ? h('li', { text: 'План: ' + a.plan }) : null,
+    a.special ? h('li', { text: 'Особливості: ' + a.special }) : null));
+  if (r.notes.length) pane.append(h('h4', { text: 'Примітки читця' }), h('ul', { class: 'notes' }, r.notes.map(n => h('li', { text: n }))));
+  return pane;
+}
+
+/* ---------- variants sheet ---------- */
+let sh = null;
+function openSheet(item, ii, key, p, s) {
+  sh = { item, key };
+  $('shT').textContent = p.w ? 'Сумнівне слово' : 'Сумнівна літера';
+  $('shCtx').textContent = plain(item, ii, s);
+  const im = $('shImg'), b = item.res.items[ii].b;
+  im.hidden = true;
+  if (item.preview) {
+    const img = new Image(); img.onload = () => {
+      const W = img.width, H = img.height, px = b[2] * 0.08 + 15, py = b[3] * 0.6 + 8;
+      const x0 = Math.max(0, b[0] - px) / 1000 * W, y0 = Math.max(0, b[1] - py) / 1000 * H, x1 = Math.min(1000, b[0] + b[2] + px) / 1000 * W, y1 = Math.min(1000, b[1] + b[3] + py) / 1000 * H;
+      const c = canvas(Math.round((x1 - x0) * 2), Math.round((y1 - y0) * 2)); c.getContext('2d').drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+      im.src = c.toDataURL('image/jpeg', 0.85); im.hidden = false;
+    }; img.src = item.preview;
+  }
+  const box = $('shOpts'); box.textContent = '';
+  p.o.forEach((o, idx) => box.append(h('button', { class: 'opt' + ((item.chosen[key] ?? -1) === idx ? ' on' : ''), onclick: () => { item.chosen[key] = idx; save(); renderCard(item); closeSheet(); } },
+    h('span', { text: o }), h('small', { text: idx === 0 ? 'найімовірніше' : 'варіант ' + (idx + 1) }))));
+  $('sheet').classList.add('on'); $('shade').classList.add('on');
+}
+function closeSheet() { $('sheet').classList.remove('on'); $('shade').classList.remove('on'); sh = null; }
+$('shClose').addEventListener('click', closeSheet); $('shade').addEventListener('click', closeSheet);
+$('shReset').addEventListener('click', () => { if (sh) { delete sh.item.chosen[sh.key]; save(); renderCard(sh.item); } closeSheet(); });
+function openViewer(item) { const s = item.kind === 'img' ? item.url : item.preview; if (!s) return toast('Фото ще не підготовлене.'); $('vImg').src = s; $('viewer').classList.add('on'); }
+function closeViewer() { $('viewer').classList.remove('on'); }
+$('vClose').addEventListener('click', closeViewer);
+
+/* ---------- index ---------- */
+const keyOf = s => clean(s).toLowerCase().replace(/[ъь'’.,]/g, '');
+function personQuery(p, rec, r) {
+  const parts = clean(p.name).split(' ').filter(Boolean);
+  const y = +((rec.date_modern.match(/1[5-9]\d\d/) || [])[0] || r.years[0] || 0);
+  return { giv: parts[0] || '', sur: parts.length > 1 ? parts[parts.length - 1] : '', place: clean(p.place || rec.place || r.places[0] || ''), years: y ? (y - 15) + '–' + (y + 15) : '' };
+}
+function pageQuery(r) {
+  const ys = r.years.slice().sort((a, b) => a - b);
+  return { sur: clean(r.surnames[0] || ''), giv: '', place: clean(r.places[0] || ''), years: ys.length ? ys[0] + (ys.length > 1 ? '–' + ys[ys.length - 1] : '') : '' };
+}
+function renderIndex() {
+  const box = $('index'); box.textContent = '';
+  const done = items.filter(i => i.res);
+  if (!done.length) { box.append(h('p', { class: 'hint', text: 'Тут з\'являться всі імена, села й роки з розшифрованих сторінок.' })); return; }
+  const people = new Map(), places = new Map(), years = new Map();
+  for (const i of done) {
+    for (const rec of i.res.records) for (const p of rec.people) {
+      if (!clean(p.name)) continue;
+      const k = keyOf(p.name), e = people.get(k) || { p, rec, r: i.res, name: clean(p.name), pages: new Set(), roles: new Set() };
+      e.pages.add(i.n); if (p.role) e.roles.add(p.role); people.set(k, e);
+    }
+    for (const pl of i.res.places) { const k = keyOf(pl), e = places.get(k) || { name: clean(pl), pages: new Set() }; e.pages.add(i.n); places.set(k, e); }
+    for (const y of i.res.years) { const e = years.get(y) || new Set(); e.add(i.n); years.set(y, e); }
+  }
+  const pg = s => 'стор. ' + [...s].sort((a, b) => a - b).join(', ');
+  box.append(h('h2', { class: 'sec', text: 'Роки' }), h('div', { class: 'chips' }, [...years.keys()].sort((a, b) => a - b).map(y => h('button', { class: 'chip', onclick: () => fillSearch({ years: (y - 10) + '–' + (y + 10) }) }, String(y), h('small', { text: pg(years.get(y)) })))));
+  box.append(h('h2', { class: 'sec', text: 'Населені пункти' }), h('div', { class: 'chips' }, [...places.values()].sort((a, b) => a.name.localeCompare(b.name, 'uk')).map(e => h('button', { class: 'chip', onclick: () => fillSearch({ place: e.name }) }, e.name, h('small', { text: pg(e.pages) })))));
+  const rows = [...people.values()].sort((a, b) => a.name.localeCompare(b.name, 'uk'));
+  box.append(h('h2', { class: 'sec', text: 'Люди (' + rows.length + ')' }), h('table', { class: 'idx' },
+    h('thead', {}, h('tr', {}, h('th', { text: 'Ім\'я' }), h('th', { text: 'Роль' }), h('th', { text: 'Де' }))),
+    h('tbody', {}, rows.map(e => h('tr', {}, h('td', {}, h('button', { text: e.name, onclick: () => fillSearch(personQuery(e.p, e.rec, e.r)) })), h('td', { text: [...e.roles].join(', ') }), h('td', { text: pg(e.pages) }))))));
+}
+
+/* ---------- internet search (only on request) ---------- */
+function showTab(t) {
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
+  for (const v of ['pages', 'index', 'search']) $('v-' + v).hidden = v !== t;
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.t)));
+function fillSearch(q) {
+  if (q.sur != null) $('sSur').value = q.sur;
+  if (q.giv != null) $('sGiv').value = q.giv;
+  if (q.place != null) $('sPlace').value = q.place;
+  if (q.years != null) $('sYears').value = q.years;
+  showTab('search'); window.scrollTo({ top: $('v-search').offsetTop - 70, behavior: 'smooth' });
+}
+function pageData(list) {
+  const people = [];
+  for (const i of list) for (const rec of i.res.records) for (const p of rec.people) if (people.length < 50) people.push([clean(p.name), p.role, rec.kind, rec.date_modern || rec.date_original, clean(p.place || rec.place)].filter(Boolean).join(' / '));
+  return {
+    doc_types: [...new Set(list.map(i => i.res.doc_type).filter(Boolean))].slice(0, 6),
+    languages: [...new Set(list.map(i => i.res.language).filter(Boolean))].slice(0, 4),
+    dates: [...new Set(list.map(i => i.res.approx_date).filter(Boolean))].slice(0, 6),
+    places: [...new Set(list.flatMap(i => i.res.places.map(clean)))].slice(0, 15),
+    surnames: [...new Set(list.flatMap(i => i.res.surnames.map(clean)))].slice(0, 25),
+    years: [...new Set(list.flatMap(i => i.res.years))].sort().slice(0, 30), people
+  };
+}
+async function find(item) {
+  showTab('search');
+  if (!S.key) { banner('Спочатку вставте ключ API в налаштуваннях.', true); $('setup').open = true; return; }
+  if (findCtl) findCtl.abort();
+  findCtl = new AbortController();
+  const out = $('findOut'); out.textContent = '';
+  const prog = h('p', { class: 'hint', text: 'Крок 1: визначаю село, його старі назви і адміністративну належність…' }); out.append(prog);
+  $('findBtn').disabled = true; $('findStop').hidden = false;
+  const q = { surname: $('sSur').value.trim(), given_name: $('sGiv').value.trim(), place: $('sPlace').value.trim(), years: $('sYears').value.trim(), also_look_for: $('sMore').value.trim() };
+  const list = item ? [item] : $('sAll').checked ? items.filter(i => i.res) : [];
+  const prompt = `You are an expert genealogist and archival researcher for Ukraine and Eastern Europe (Russian Empire, Austria-Hungary/Galicia/Bukovina, Poland, Lithuania, Moldova, Hungary). Use the web_search tool (many searches, in Ukrainian, Russian, Polish, English, German, Latin, as fits the place) to find REAL online resources. Work in this order:
+1. The settlement: today's name and country; all historical names/spellings; for each period which country, gubernia/voivodeship/crownland, povit/district, volost/gmina, and parish it belonged to - especially for the years of the documents.
+2. Which archives hold records for it now (state regional archives, central historical archives, Polish/Austrian/Lithuanian/Russian archives, church archives) and their online catalogs/descriptions.
+3. Online materials that can be viewed: other metric books of the parish, confession lists, revision lists, censuses, land and cadastral records (inventories, cadastre, land plans, tabular), historical maps showing the place (e.g. three-verst map, Schubert map, Austrian military surveys, WIG maps, cadastral maps), village history, lists of residents, memorial books.
+4. Indexed records or family trees for these surnames in this area.
+Rules: include ONLY links that appeared in your web search results - never build or guess a URL. Skip categories where nothing was found. Mark doubts with "(перевірте)". Write all text in Ukrainian.
+Search request: ${JSON.stringify(q)}
+Data from the transcribed documents: ${JSON.stringify(list.length ? pageData(list) : {})}
+Final answer: ONLY this JSON:
+{"place":{"today":"","note":"","history":[{"period":"","name":"","admin":"губернія, повіт, волость / воєводство…","country":""}]},"archives":[{"name":"","why":"","url":""}],"found":[{"type":"метричні книги|сповідні розписи|ревізькі казки|перепис|земельні документи|мапа|історія села|люди і родоводи|інше","title":"","url":"","period":"","what":"що там є і чим допоможе"}],"spellings":["варіанти написання назв і прізвищ"],"next":["що зробити далі"]}`;
+  try {
+    const r = await ask({ mdl: model(), content: [{ type: 'text', text: prompt }], max: 14000, tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 14 }], signal: findCtl.signal,
+      onRound: all => { const n = all.filter(b => b.type === 'server_tool_use').length; prog.textContent = 'Шукаю в інтернеті… пошуків зроблено: ' + n; } });
+    const seen = new Map();
+    for (const b of r.all) {
+      if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) for (const x of b.content) if (x && x.url) seen.set(normUrl(x.url), { url: x.url, title: str(x.title) });
+      if (b.type === 'text' && Array.isArray(b.citations)) for (const c of b.citations) if (c && c.url) seen.set(normUrl(c.url), { url: c.url, title: str(c.title) });
+    }
+    const j = parseJSON(r.text);
+    out.textContent = '';
+    renderFind(out, j, seen);
+  } catch (e) {
+    out.textContent = '';
+    if (!(e && e.code === 'cancelled')) out.append(h('p', { class: 'warn', text: errText(e) }));
+  } finally { $('findBtn').disabled = false; $('findStop').hidden = true; findCtl = null; }
+}
+const normUrl = u => str(u).replace(/^https?:\/\/(www\.)?/, '').replace(/[#?].*$/, '').replace(/\/$/, '').toLowerCase();
+function link(url, title, sub, seen) {
+  url = str(url); if (!/^https:\/\//.test(url) && !/^http:\/\//.test(url)) return null;
+  const ok = seen.has(normUrl(url)) || [...seen.keys()].some(k => normUrl(url).startsWith(k) || k.startsWith(normUrl(url)));
+  return h('a', { class: 'lk' + (ok ? '' : ' unv'), href: url, target: '_blank', rel: 'noopener' }, h('b', { text: title || url }), sub ? h('span', { text: sub }) : null, h('em', { text: (ok ? '' : 'не підтверджено пошуком · ') + url.replace(/^https?:\/\//, '').slice(0, 90) }));
+}
+function renderFind(out, j, seen) {
+  if (!j) {
+    out.append(h('p', { class: 'hint', text: 'Відповідь не вдалося впорядкувати. Ось усі сторінки, знайдені пошуком:' }));
+    for (const v of seen.values()) out.append(link(v.url, v.title, '', seen));
+    return;
+  }
+  const p = j.place || {};
+  if (p.today || arr(p.history).length) {
+    out.append(h('h3', { text: 'Населений пункт' + (p.today ? ': ' + str(p.today) : '') }));
+    if (p.note) out.append(h('p', { class: 'hint', text: str(p.note) }));
+    for (const x of arr(p.history)) out.append(h('div', { class: 'hist' }, h('b', { text: [str(x.period), str(x.name)].filter(Boolean).join(' — ') }), h('span', { text: [str(x.admin), str(x.country)].filter(Boolean).join(', ') })));
+  }
+  if (arr(j.archives).length) {
+    out.append(h('h3', { text: 'Де зберігаються документи' }));
+    for (const a of arr(j.archives)) { const l = a.url ? link(a.url, str(a.name), str(a.why), seen) : null; out.append(l || h('div', { class: 'hist' }, h('b', { text: str(a.name) }), h('span', { text: str(a.why) }))); }
+  }
+  const groups = new Map();
+  for (const f of arr(j.found)) { const t = str(f.type) || 'інше'; if (!groups.has(t)) groups.set(t, []); groups.get(t).push(f); }
+  for (const [t, list] of groups) {
+    const els = list.map(f => link(f.url, str(f.title), [str(f.period), str(f.what)].filter(Boolean).join(' · '), seen)).filter(Boolean);
+    if (els.length) out.append(h('h3', { text: t[0].toUpperCase() + t.slice(1) }), ...els);
+  }
+  if (arr(j.spellings).length) out.append(h('h3', { text: 'Інші написання' }), h('div', { class: 'chips' }, arr(j.spellings).slice(0, 20).map(s => h('span', { class: 'chip', style: 'display:inline-flex;align-items:center', text: str(s) }))));
+  if (arr(j.next).length) out.append(h('h3', { text: 'Що зробити далі' }), h('ul', { class: 'notes' }, arr(j.next).map(s => h('li', { text: str(s) }))));
+  const used = new Set([...out.querySelectorAll('a')].map(a => normUrl(a.href)));
+  const rest = [...seen.values()].filter(v => !used.has(normUrl(v.url)));
+  if (rest.length) { const d = h('details', {}, h('summary', { class: 'hint', text: 'Усі інші сторінки, знайдені пошуком (' + rest.length + ')' })); rest.forEach(v => d.append(link(v.url, v.title, '', seen))); out.append(d); }
+  if (!out.querySelector('a')) out.append(h('p', { class: 'hint', text: 'Пошук нічого певного не знайшов. Спробуйте інше написання або додайте роки.' }));
+}
+$('findBtn').addEventListener('click', () => find(null));
+$('findStop').addEventListener('click', () => { if (findCtl) findCtl.abort(); });
+
+/* ---------- export ---------- */
+function pageText(item, cl) {
+  const r = item.res; if (!r) return '';
+  return ['=== Сторінка ' + item.n + ' (' + item.name + ') ===', [r.doc_type, r.approx_date, r.language, 'чіткість ' + r.legibility + '%'].filter(Boolean).join(' · '), '',
+    ...r.items.map((it, i) => (it.k === 'cell' ? '[р' + ((it.row ?? 0) + 1) + ' к' + ((it.col ?? 0) + 1) + '] ' : it.k === 'm' ? '[на полях] ' : it.k === 's' ? '[печатка/підпис] ' : '') + (cl ? plain(item, i, it.t) : it.t)),
+    '', '— Сучасною мовою —', r.modern,
+    r.records.length ? '\n— Записи —\n' + r.records.map(x => '• ' + [x.kind, x.date_modern || x.date_original, x.place].filter(Boolean).join(', ') + '\n' + x.people.map(p => '   ' + (p.role || '') + ': ' + p.name + (p.age ? ', вік ' + p.age : '') + (p.uncertain ? ' (?)' : '')).join('\n')).join('\n') : ''].join('\n');
+}
+const allText = () => 'Позначки: {а|о} — сумнівна літера (перший варіант найімовірніший), {{слово|слово}} — сумнівне слово, [?] [...] [нерозбірливо] — не прочитано.\n\n' + items.filter(i => i.res).map(i => pageText(i, false)).join('\n\n');
+async function copy(t) {
+  if (N && N.copy) { N.copy(t); toast('Скопійовано'); return; }
+  try { await navigator.clipboard.writeText(t); toast('Скопійовано'); } catch (e) { toast('Не вдалося скопіювати'); }
+}
+const need = f => () => items.some(i => i.res) ? f() : toast('Ще немає готових сторінок');
+$('copyAll').addEventListener('click', need(() => copy(allText())));
+$('expTxt').addEventListener('click', need(() => {
+  const name = 'metryky-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
+  if (N && N.saveText) { const p = N.saveText(name, allText()); toast(p ? 'Збережено: ' + p : 'Не вдалося зберегти — спробуйте «Поділитися»'); return; }
+  const a = h('a', { href: URL.createObjectURL(new Blob([allText()], { type: 'text/plain' })), download: name }); document.body.append(a); a.click(); a.remove();
+}));
+$('shareTxt').addEventListener('click', need(() => { if (N && N.share) N.share('metryky.txt', allText()); else copy(allText()); }));
+let clearArm = 0;
+$('clearAll').addEventListener('click', () => {
+  if (Date.now() - clearArm > 4000) { clearArm = Date.now(); $('clearAll').textContent = 'Точно? Натисніть ще раз'; setTimeout(() => $('clearAll').textContent = 'Очистити все', 4000); return; }
+  paused = true; if (ctl) ctl.abort();
+  items.length = 0; $('pages').textContent = ''; try { localStorage.removeItem('metr.items'); } catch (e) {} idbClear();
+  $('clearAll').textContent = 'Очистити все'; setTimeout(() => { paused = false; }, 300); renderAll(); toast('Очищено');
+});
+
+function renderAll() { for (const i of items) renderCard(i); renderQueue(); renderIndex(); $('empty').hidden = items.length > 0; }
+window.__test = { items, S, processItem, run, renderAll, parse };
+restore();
+}
+</script>
+</body>
+</html>

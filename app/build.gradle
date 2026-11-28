@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+def vcode = Integer.parseInt(System.getenv("VCODE") ?: "1")
+def ksPath = System.getenv("KS_PATH")
+
+android {
+    namespace 'ua.metryky.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId "ua.metryky.app"
+        minSdk 26
+        targetSdk 34
+        versionCode vcode
+        versionName "1." + vcode
+    }
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv("KS_PASS")
+                keyAlias "metryky"
+                keyPassword System.getenv("KS_PASS")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksPath ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1'
+}
